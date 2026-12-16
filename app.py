@@ -39,7 +39,7 @@ def _logo_data_uri() -> str:
 
 # Configuración inicial de la pestaña del navegador y uso del ancho completo
 st.set_page_config(
-    page_title="Arsenal Python · Redes y Telecomunicaciones | UCACUE",
+    page_title="Ecosistema Python · Redes y Telecomunicaciones | UCACUE",
     page_icon=str(RUTA_LOGO) if RUTA_LOGO.exists() else "📡",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -378,7 +378,7 @@ def embellecer_ejes(ax, titulo: str = None):
 # region MENU_LATERAL
 if RUTA_LOGO.exists():
     st.sidebar.image(str(RUTA_LOGO), width=230)
-st.sidebar.markdown('<div class="side-brand">Arsenal <span>Python</span></div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="side-brand">Ecosistema <span>Python</span></div>', unsafe_allow_html=True)
 st.sidebar.markdown('<div class="side-sub">Redes y Telecomunicaciones</div>', unsafe_allow_html=True)
 st.sidebar.markdown("Seleccione una librería en orden progresivo (todas son 100% editables):")
 
@@ -421,7 +421,7 @@ st.markdown(
 <div class="hero">
     <div class="hero-copy">
         <span class="hero-tag">Universidad Católica de Cuenca · UCACUE</span>
-        <h1>Arsenal Python <span>para Redes y Telecomunicaciones</span></h1>
+        <h1>Ecosistema Python <span>para Redes y Telecomunicaciones</span></h1>
         <p>15 librerías, 15 aplicaciones reales: del fasor I/Q a la cobertura inalámbrica, con tablas editables, gráficos interactivos y descargas listas para usar.</p>
         <div class="hero-pills">
             <span>15 módulos progresivos</span>
