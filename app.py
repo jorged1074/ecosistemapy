@@ -183,27 +183,10 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within {
     font-weight: 800;
     color: var(--ink);
     letter-spacing: -0.03em;
-    margin: 0 0 0.55rem 0;
+    margin: 0;
     padding: 0;
 }
 .hero h1 span { color: var(--ucacue-red); }
-.hero p {
-    color: #475569 !important;
-    font-size: 0.97rem;
-    line-height: 1.55;
-    margin: 0 0 0.9rem 0;
-    max-width: 62ch;
-}
-.hero-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.hero-pills span {
-    background: #FFFFFF;
-    border: 1px solid var(--line);
-    color: #334155;
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 0.28rem 0.7rem;
-    border-radius: 999px;
-}
 .hero-logo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
 .hero-logo img {
     max-height: 128px;
@@ -422,12 +405,6 @@ st.markdown(
     <div class="hero-copy">
         <span class="hero-tag">Universidad Católica de Cuenca · UCACUE</span>
         <h1>Ecosistema Python <span>para Redes y Telecomunicaciones</span></h1>
-        <p>15 librerías, 15 aplicaciones reales: del fasor I/Q a la cobertura inalámbrica, con tablas editables, gráficos interactivos y descargas listas para usar.</p>
-        <div class="hero-pills">
-            <span>15 módulos progresivos</span>
-            <span>100 % editable</span>
-            <span>Python + Streamlit</span>
-        </div>
     </div>
     {_logo_html}
 </div>
