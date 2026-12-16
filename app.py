@@ -6,6 +6,8 @@ import streamlit as st
 import math      # Trigonometría, raíces y constantes escalares
 import sqlite3   # Base de datos SQL local en un solo archivo .db
 import io        # Manejo de archivos en memoria RAM (bytes/texto) para descargas
+import base64    # Codificación del logo institucional para el banner HTML
+from pathlib import Path  # Rutas portables del logo (local y Streamlit Cloud)
 
 # Librerías Core (Sílabo PO-IC-02 y Proyecto)
 import numpy as np                         # Vectores, matrices y álgebra lineal
@@ -23,10 +25,322 @@ from shapely.geometry import Polygon       # Geometría computacional de cobertu
 from anastruct import SystemElements       # Análisis estructural 2D por elementos finitos (soporte de antenas)
 from sklearn.linear_model import LinearRegression  # Machine Learning predictivo
 
+# Logo oficial de la UCACUE (se usa en sidebar, banner y favicon)
+RUTA_LOGO = Path(__file__).with_name("logo.png")
+
+
+def _logo_data_uri() -> str:
+    """Convierte logo.png en data URI para incrustarlo en el banner HTML."""
+    try:
+        return "data:image/png;base64," + base64.b64encode(RUTA_LOGO.read_bytes()).decode("ascii")
+    except OSError:
+        return ""
+
+
 # Configuración inicial de la pestaña del navegador y uso del ancho completo
 st.set_page_config(
-    page_title="Arsenal Python (15 Librerías Editables) - Redes y Telecomunicaciones",
-    layout="wide"
+    page_title="Arsenal Python · Redes y Telecomunicaciones | UCACUE",
+    page_icon=str(RUTA_LOGO) if RUTA_LOGO.exists() else "📡",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+# endregion
+
+
+# region ESTILOS_INSTITUCIONALES
+st.markdown(
+    """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ucacue-red: #C8102E;
+    --ucacue-red-dark: #9E0C24;
+    --ucacue-red-soft: #FDECEF;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #E6EAF2;
+    --card: #FFFFFF;
+}
+
+html, body, [class*="css"] {
+    font-family: 'Poppins', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.stApp {
+    background:
+        radial-gradient(1100px 500px at 100% -10%, rgba(200, 16, 46, 0.08), transparent 60%),
+        radial-gradient(900px 420px at -10% 0%, rgba(15, 23, 42, 0.05), transparent 55%),
+        #F5F7FB;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+.block-container {
+    padding-top: 1.4rem;
+    padding-bottom: 3.5rem;
+    max-width: 1300px;
+}
+
+/* ---------- Sidebar institucional ---------- */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FC 100%);
+    border-right: 1px solid var(--line);
+}
+section[data-testid="stSidebar"] > div {
+    padding-top: 1rem;
+}
+section[data-testid="stSidebar"] [data-testid="stImage"] img {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    border-bottom: 4px solid var(--ucacue-red);
+}
+.side-brand {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+    margin: 0.9rem 0 0.15rem 0;
+    letter-spacing: -0.02em;
+}
+.side-brand span { color: var(--ucacue-red); }
+.side-sub {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+}
+section[data-testid="stSidebar"] .stSelectbox label p {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.9rem;
+}
+section[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    border-radius: 12px;
+    border-color: var(--line);
+    background: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+section[data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within {
+    border-color: var(--ucacue-red);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+}
+.side-foot {
+    margin-top: 1.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.55;
+}
+.side-foot strong { color: var(--ucacue-red); }
+
+/* ---------- Banner principal ---------- */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    background: linear-gradient(125deg, #FFFFFF 0%, #FFF7F8 55%, #FDECEF 100%);
+    border: 1px solid #F3D6DB;
+    border-radius: 22px;
+    padding: 1.7rem 2rem;
+    margin: 0.2rem 0 1.5rem 0;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 7px;
+    background: linear-gradient(180deg, var(--ucacue-red), #F43F5E);
+}
+.hero-copy { flex: 1 1 auto; min-width: 0; }
+.hero-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ucacue-red);
+    background: rgba(200, 16, 46, 0.08);
+    border: 1px solid rgba(200, 16, 46, 0.16);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.7rem;
+}
+.hero h1 {
+    font-size: 2.05rem;
+    line-height: 1.15;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    margin: 0 0 0.55rem 0;
+    padding: 0;
+}
+.hero h1 span { color: var(--ucacue-red); }
+.hero p {
+    color: #475569 !important;
+    font-size: 0.97rem;
+    line-height: 1.55;
+    margin: 0 0 0.9rem 0;
+    max-width: 62ch;
+}
+.hero-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.hero-pills span {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+}
+.hero-logo { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.hero-logo img {
+    max-height: 128px;
+    width: auto;
+    display: block;
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+@media (max-width: 900px) {
+    .hero { flex-direction: column-reverse; align-items: flex-start; padding: 1.3rem 1.4rem; }
+    .hero-logo img { max-height: 88px; }
+    .hero h1 { font-size: 1.55rem; }
+}
+
+/* ---------- Encabezados ---------- */
+.stApp h2 {
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.stApp h2 code {
+    background: var(--ucacue-red-soft);
+    color: var(--ucacue-red);
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.9em;
+}
+.stApp h3 {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* ---------- Tarjetas de métricas ---------- */
+[data-testid="stMetric"] {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ucacue-red);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+[data-testid="stMetric"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+}
+[data-testid="stMetricLabel"] p {
+    color: var(--muted) !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+[data-testid="stMetricValue"] {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* ---------- Paneles de código / explicación ---------- */
+[data-testid="stExpander"] {
+    background: var(--card);
+    border: 1px solid var(--line) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+[data-testid="stExpander"] details {
+    border: none !important;
+}
+[data-testid="stExpander"] summary {
+    padding: 0.85rem 1.05rem !important;
+    font-weight: 600;
+    color: var(--ink);
+}
+[data-testid="stExpander"] summary:hover {
+    color: var(--ucacue-red);
+}
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* ---------- Botones y descargas ---------- */
+.stDownloadButton button, .stFormSubmitButton button, .stButton button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: all 0.18s ease;
+}
+.stDownloadButton button, .stFormSubmitButton button {
+    background: linear-gradient(135deg, var(--ucacue-red), var(--ucacue-red-dark)) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    padding: 0.55rem 1.15rem !important;
+    box-shadow: 0 8px 18px rgba(200, 16, 46, 0.24) !important;
+}
+.stDownloadButton button p, .stFormSubmitButton button p {
+    color: #FFFFFF !important;
+}
+.stDownloadButton button:hover, .stFormSubmitButton button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 22px rgba(200, 16, 46, 0.32) !important;
+    filter: brightness(1.05);
+}
+.stButton button {
+    border: 1px solid #F3C4CC !important;
+    background: #FFFFFF !important;
+    color: var(--ucacue-red) !important;
+}
+.stButton button p { color: var(--ucacue-red) !important; }
+.stButton button:hover {
+    background: var(--ucacue-red-soft) !important;
+    border-color: var(--ucacue-red) !important;
+}
+
+/* ---------- Tablas y gráficos ---------- */
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+}
+[data-testid="stPlotlyChart"] {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 0.5rem;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+}
+.stSlider label p, .stNumberInput label p, .stTextInput label p, .stTextArea label p,
+.stSelectbox label p, .stRadio label p, .stCheckbox label p {
+    font-weight: 600;
+    color: #334155;
+}
+</style>
+""",
+    unsafe_allow_html=True
 )
 # endregion
 
@@ -42,33 +356,83 @@ def mostrar_motor(que_hace: str, procedimiento: str, codigo: str, latex: str = N
         st.info(f"**Proceso paso a paso:** {procedimiento}")
         st.markdown("**Código ejecutado:**")
         st.code(codigo, language="python")
+
+
+def embellecer_ejes(ax, titulo: str = None):
+    """Aplica un estilo visual uniforme a los ejes de Matplotlib."""
+    ax.set_facecolor("#FFFFFF")
+    ax.set_axisbelow(True)
+    ax.grid(True, linestyle="--", alpha=0.35)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color("#CBD5E1")
+    ax.spines["bottom"].set_color("#CBD5E1")
+    ax.tick_params(colors="#64748B", labelsize=9)
+    ax.xaxis.label.set_color("#334155")
+    ax.yaxis.label.set_color("#334155")
+    if titulo:
+        ax.set_title(titulo, loc="left", fontsize=11, fontweight="bold", color="#0F172A", pad=10)
 # endregion
 
 
 # region MENU_LATERAL
-st.sidebar.title("Arsenal del Ingeniero en Redes y Telecomunicaciones")
+if RUTA_LOGO.exists():
+    st.sidebar.image(str(RUTA_LOGO), width=230)
+st.sidebar.markdown('<div class="side-brand">Arsenal <span>Python</span></div>', unsafe_allow_html=True)
+st.sidebar.markdown('<div class="side-sub">Redes y Telecomunicaciones</div>', unsafe_allow_html=True)
 st.sidebar.markdown("Seleccione una librería en orden progresivo (todas son 100% editables):")
 
 # Menú progresivo con las 15 librerías exactas, cerrando con Streamlit en el puesto 15
-modulo = st.sidebar.selectbox(
-    "Módulo activo:",
-    [
-        "1. math (Fasores I/Q)",
-        "2. numpy (Balance de tráfico)",
-        "3. pandas (Drive test de cobertura)",
-        "4. matplotlib (Señal y espectro)",
-        "5. plotly (Cobertura inalámbrica 3D)",
-        "6. scipy (Área de cobertura)",
-        "7. sympy (Optimización de throughput)",
-        "8. openpyxl (Presupuesto de red)",
-        "9. sqlite3 (Pruebas de latencia)",
-        "10. fpdf2 (Informe de enlace PDF)",
-        "11. ezdxf (Rack CAD automático)",
-        "12. shapely (Cobertura garantizada)",
-        "13. anastruct (Soporte de antenas 2D)",
-        "14. scikit-learn (Predicción de throughput)",
-        "15. streamlit (Panel de red)"
-    ]
+OPCIONES_MODULO = [
+    "1. math (Fasores I/Q)",
+    "2. numpy (Balance de tráfico)",
+    "3. pandas (Drive test de cobertura)",
+    "4. matplotlib (Señal y espectro)",
+    "5. plotly (Cobertura inalámbrica 3D)",
+    "6. scipy (Área de cobertura)",
+    "7. sympy (Optimización de throughput)",
+    "8. openpyxl (Presupuesto de red)",
+    "9. sqlite3 (Pruebas de latencia)",
+    "10. fpdf2 (Informe de enlace PDF)",
+    "11. ezdxf (Rack CAD automático)",
+    "12. shapely (Cobertura garantizada)",
+    "13. anastruct (Soporte de antenas 2D)",
+    "14. scikit-learn (Predicción de throughput)",
+    "15. streamlit (Panel de red)"
+]
+modulo = st.sidebar.selectbox("Módulo activo:", OPCIONES_MODULO)
+num_modulo = OPCIONES_MODULO.index(modulo) + 1
+st.sidebar.progress(num_modulo / len(OPCIONES_MODULO))
+st.sidebar.caption(f"Módulo {num_modulo} de {len(OPCIONES_MODULO)}")
+st.sidebar.markdown(
+    '<div class="side-foot"><strong>UCACUE</strong> · Universidad Católica de Cuenca<br>'
+    'Programación 2 · Redes y Telecomunicaciones</div>',
+    unsafe_allow_html=True
+)
+# endregion
+
+
+# region BANNER_INSTITUCIONAL
+_logo_uri = _logo_data_uri()
+_logo_html = f'<div class="hero-logo"><img src="{_logo_uri}" alt="Logo UCACUE"></div>' if _logo_uri else ""
+
+st.markdown(
+    f"""
+<div class="hero">
+    <div class="hero-copy">
+        <span class="hero-tag">Universidad Católica de Cuenca · UCACUE</span>
+        <h1>Arsenal Python <span>para Redes y Telecomunicaciones</span></h1>
+        <p>15 librerías, 15 aplicaciones reales: del fasor I/Q a la cobertura inalámbrica, con tablas editables, gráficos interactivos y descargas listas para usar.</p>
+        <div class="hero-pills">
+            <span>15 módulos progresivos</span>
+            <span>100 % editable</span>
+            <span>Python + Streamlit</span>
+        </div>
+    </div>
+    {_logo_html}
+</div>
+""",
+    unsafe_allow_html=True
 )
 # endregion
 
@@ -220,18 +584,19 @@ elif modulo == "4. matplotlib (Señal y espectro)":
         y_esp = amplitud
         ylabel_esp = "Amplitud (V)"
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 5))
-    ax1.plot(t_us[ventana], x_am[ventana], color="navy", linewidth=1.5)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.4, 5.4))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax1.plot(t_us[ventana], x_am[ventana], color="#1D4ED8", linewidth=1.5)
     ax1.set_xlabel("Tiempo (µs)")
     ax1.set_ylabel("Señal AM (V)")
-    ax1.grid(True, linestyle="--")
+    embellecer_ejes(ax1, "Señal AM en el dominio del tiempo")
 
     margen_f = max(3 * fm_mhz, 0.1 * fc_mhz)
-    ax2.plot(freqs_mhz, y_esp, color="crimson", linewidth=1.5)
+    ax2.plot(freqs_mhz, y_esp, color="#C8102E", linewidth=1.5)
     ax2.set_xlim(max(0.0, fc_mhz_eff - margen_f), fc_mhz_eff + margen_f)
     ax2.set_xlabel("Frecuencia (MHz)")
     ax2.set_ylabel(ylabel_esp)
-    ax2.grid(True, linestyle="--")
+    embellecer_ejes(ax2, "Espectro de amplitud (FFT)")
 
     plt.tight_layout()
     st.pyplot(fig)
@@ -311,11 +676,15 @@ elif modulo == "6. scipy (Área de cobertura)":
             c1.metric("Área de cobertura", f"{hull.volume:.2f} m²")
             c2.metric("Perímetro de la envolvente", f"{hull.area:.2f} m")
 
-            fig, ax = plt.subplots(figsize=(6, 3.5))
-            ax.plot(nodos[:, 0], nodos[:, 1], "o", label="Nodos / puntos de cobertura")
+            fig, ax = plt.subplots(figsize=(6.4, 3.6))
+            fig.patch.set_facecolor("#FFFFFF")
+            ax.fill(nodos[hull.vertices, 0], nodos[hull.vertices, 1], color="#C8102E", alpha=0.08)
+            ax.plot(nodos[:, 0], nodos[:, 1], "o", color="#1D4ED8", markersize=7, label="Nodos / puntos de cobertura")
             for simplex in hull.simplices:
-                ax.plot(nodos[simplex, 0], nodos[simplex, 1], "r-")
-            ax.set_aspect("equal"); ax.grid(True); ax.legend()
+                ax.plot(nodos[simplex, 0], nodos[simplex, 1], "-", color="#C8102E", linewidth=2)
+            ax.set_aspect("equal")
+            embellecer_ejes(ax, "Región de cobertura (envolvente convexa)")
+            ax.legend(frameon=False, fontsize=9)
             st.pyplot(fig)
 
             mostrar_motor(
@@ -555,11 +924,14 @@ elif modulo == "11. ezdxf (Rack CAD automático)":
     ], close=True)
 
     # Vista previa rápida en Matplotlib para validar antes de descargar
-    fig, ax = plt.subplots(figsize=(5, 3.5))
-    ax.plot([0, B, B, 0, 0], [0, 0, H_rack, H_rack, 0], "b-", linewidth=2, label="Rack")
+    fig, ax = plt.subplots(figsize=(5.4, 3.8))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.plot([0, B, B, 0, 0], [0, 0, H_rack, H_rack, 0], color="#1D4ED8", linewidth=2.2, label="Rack")
     ax.plot([cx-sw_b/2, cx+sw_b/2, cx+sw_b/2, cx-sw_b/2, cx-sw_b/2],
-            [cy-sw_h/2, cy-sw_h/2, cy+sw_h/2, cy+sw_h/2, cy-sw_h/2], "r-", linewidth=2, label="Switch")
-    ax.set_aspect("equal"); ax.grid(True); ax.legend()
+            [cy-sw_h/2, cy-sw_h/2, cy+sw_h/2, cy+sw_h/2, cy-sw_h/2], color="#C8102E", linewidth=2.2, label="Switch")
+    ax.set_aspect("equal")
+    embellecer_ejes(ax, "Vista frontal del rack (m)")
+    ax.legend(frameon=False, fontsize=9)
     st.pyplot(fig)
 
     stream = io.StringIO(); doc.write(stream)
@@ -602,13 +974,18 @@ elif modulo == "12. shapely (Cobertura garantizada)":
             c1.metric("Área de Cobertura Nominal", f"{cobertura.area:.2f} m²")
             c2.metric("Área de Cobertura Garantizada", f"{cobertura_util.area:.2f} m²")
 
-            fig, ax = plt.subplots(figsize=(6, 3.5))
+            fig, ax = plt.subplots(figsize=(6.4, 3.6))
+            fig.patch.set_facecolor("#FFFFFF")
             x_c, y_c = cobertura.exterior.xy
-            ax.plot(x_c, y_c, color="black", linewidth=2, label="Cobertura Nominal")
+            ax.fill(x_c, y_c, color="#94A3B8", alpha=0.12)
+            ax.plot(x_c, y_c, color="#0F172A", linewidth=2, label="Cobertura Nominal")
             if not cobertura_util.is_empty and cobertura_util.geom_type == "Polygon":
                 x_u, y_u = cobertura_util.exterior.xy
-                ax.fill(x_u, y_u, alpha=0.35, color="green", label="Cobertura Garantizada")
-            ax.set_aspect("equal"); ax.grid(True); ax.legend()
+                ax.fill(x_u, y_u, alpha=0.30, color="#16A34A", label="Cobertura Garantizada")
+                ax.plot(x_u, y_u, color="#16A34A", linewidth=1.5)
+            ax.set_aspect("equal")
+            embellecer_ejes(ax, "Cobertura nominal vs. cobertura garantizada")
+            ax.legend(frameon=False, fontsize=9)
             st.pyplot(fig)
 
             mostrar_motor(
@@ -699,12 +1076,15 @@ elif modulo == "14. scikit-learn (Predicción de throughput)":
         c1.metric("Throughput predicho", f"{tp_predicho:.2f} Mbps")
         c2.metric("Ajuste del modelo (R²)", f"{r2:.4f}")
 
-        fig, ax = plt.subplots(figsize=(6, 3.5))
-        ax.scatter(X_dist, y_tp, color="blue", label="Mediciones editadas")
+        fig, ax = plt.subplots(figsize=(6.4, 3.6))
+        fig.patch.set_facecolor("#FFFFFF")
+        ax.scatter(X_dist, y_tp, color="#1D4ED8", s=60, label="Mediciones editadas")
         x_linea = np.linspace(X_dist.min(), X_dist.max(), 50).reshape(-1, 1)
-        ax.plot(x_linea, modelo.predict(x_linea), color="red", label="Recta aprendida")
-        ax.scatter([dist_nueva], [tp_predicho], color="green", s=120, zorder=5, label="Predicción")
-        ax.set_xlabel("Distancia (m)"); ax.set_ylabel("Throughput (Mbps)"); ax.grid(True); ax.legend()
+        ax.plot(x_linea, modelo.predict(x_linea), color="#C8102E", linewidth=2.2, label="Recta aprendida")
+        ax.scatter([dist_nueva], [tp_predicho], color="#16A34A", s=140, zorder=5, edgecolor="#FFFFFF", linewidth=1.5, label="Predicción")
+        ax.set_xlabel("Distancia (m)"); ax.set_ylabel("Throughput (Mbps)")
+        embellecer_ejes(ax, "Regresión lineal del throughput")
+        ax.legend(frameon=False, fontsize=9)
         st.pyplot(fig)
 
         mostrar_motor(
